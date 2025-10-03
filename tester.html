@@ -1,0 +1,243 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Julgamento Artístico — Tester</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#f6f6f7; color:#111; margin:0; }
+  header { background:#fff; border-bottom:1px solid #e5e5e5; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; }
+  .container { max-width:1100px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid #e5e5e5; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+  .row { display:grid; gap:16px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .row { grid-template-columns: 1fr 1fr; } }
+  .imgbox { border-bottom:1px solid #eee; overflow:hidden; border-radius:16px 16px 0 0; }
+  img { width:100%; height:420px; object-fit:cover; display:block; }
+  .pad { padding:16px; }
+  .badge { display:inline-flex; align-items:center; background:#f0f0f0; padding:4px 10px; border-radius:999px; font-size:12px; }
+  .muted { color:#666; font-size:12px; }
+  input[type=number], textarea, select { width:100%; padding:10px 12px; border:1px solid #d0d0d0; border-radius:12px; font-size:14px; }
+  input[type=range] { width:100%; }
+  button { border:0; border-radius:12px; padding:10px 14px; font-size:14px; cursor:pointer; }
+  .btn { background:#111; color:#fff; }
+  .btn2 { background:#eee; color:#111; }
+  .toolbar { display:flex; gap:8px; align-items:center; }
+  .grid { display:grid; gap:12px; }
+  .footer { margin-top:20px; display:flex; gap:8px; justify-content:flex-end; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #eee; }
+  .progress { width:160px; height:8px; background:#eee; border-radius:999px; overflow:hidden; }
+  .progress>span{ display:block; height:100%; background:#111; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <strong>Julgamento Artístico — Tester (offline)</strong><br/>
+    <span class="muted" id="hdr-info"></span>
+  </div>
+  <div class="toolbar">
+    <span class="muted">Progresso</span>
+    <div class="progress"><span id="progbar" style="width:0%"></span></div>
+    <span class="muted" id="progtext">0/0</span>
+    <button class="btn2" id="btn-prev">Anterior</button>
+    <button class="btn2" id="btn-next">Próxima</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card pad" style="margin-bottom:12px">
+    <div class="toolbar" style="justify-content:space-between; flex-wrap:wrap; gap:12px">
+      <div class="toolbar" style="gap:12px">
+        <label class="badge">Importar fotos (JSON)</label>
+        <input type="file" id="file-json" accept="application/json"/>
+        <button class="btn2" id="btn-sample">Carregar amostra</button>
+      </div>
+      <div class="toolbar" style="gap:12px">
+        <label>Critérios:</label>
+        <select id="criteria-preset">
+          <option value="default">Padrão (5 x 20%)</option>
+        </select>
+        <button class="btn2" id="btn-edit-criteria">Editar</button>
+        <button class="btn2" id="btn-export">Exportar CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="imgbox"><img id="photo" src="" alt=""></div>
+      <div class="pad">
+        <div><span class="badge" id="badge-idx">Foto 0/0</span></div>
+        <div class="muted" id="meta"></div>
+      </div>
+    </div>
+    <div class="card pad">
+      <div style="margin-bottom:8px">Pontuação total (0–10) ponderada: <strong id="total">0.00</strong></div>
+      <div id="crit-list" class="grid"></div>
+      <div class="grid" style="margin-top:8px">
+        <label>Justificativa geral</label>
+        <textarea id="just" rows="6" placeholder="Fundamente sua avaliação (mín. 10 caracteres)"></textarea>
+        <div class="muted" id="just-count">0 caracteres</div>
+      </div>
+      <div class="footer">
+        <button class="btn2" id="btn-draft">Salvar rascunho</button>
+        <button class="btn" id="btn-finalize">Finalizar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_CRITERIA = [
+  { id: 'originalidade', label: 'Originalidade', weight: 0.2 },
+  { id: 'qualidade_tecnica', label: 'Qualidade técnica', weight: 0.2 },
+  { id: 'composicao_estetica', label: 'Composição e estética', weight: 0.2 },
+  { id: 'aderencia_tema', label: 'Aderência ao tema do edital', weight: 0.2 },
+  { id: 'narrativa_impacto', label: 'Narrativa / impacto', weight: 0.2 },
+];
+let CRITERIA = JSON.parse(localStorage.getItem('tester_criteria')||'null') || DEFAULT_CRITERIA;
+
+let PHOTOS = [];
+let idx = Number(localStorage.getItem('tester_idx')||'0');
+let STO = JSON.parse(localStorage.getItem('tester_evals')||'{}');
+
+function saveState(){
+  localStorage.setItem('tester_criteria', JSON.stringify(CRITERIA));
+  localStorage.setItem('tester_idx', String(idx));
+  localStorage.setItem('tester_evals', JSON.stringify(STO));
+}
+
+function render(){
+  const total = PHOTOS.length;
+  if (idx >= total) idx = total-1;
+  if (idx < 0) idx = 0;
+  const p = PHOTOS[idx];
+  document.getElementById('progtext').textContent = `${countDone()}/${total}`;
+  document.getElementById('progbar').style.width = `${Math.round((countDone()/Math.max(total,1))*100)}%`;
+  document.getElementById('hdr-info').textContent = total ? 'Importadas: '+total : 'Nenhuma foto importada';
+  document.getElementById('badge-idx').textContent = `Foto ${total?idx+1:0}/${total}`;
+  document.getElementById('btn-prev').disabled = idx<=0;
+  document.getElementById('btn-next').disabled = idx>=total-1;
+  const meta = p ? `Código: ${p.codigo || '—'} • Categoria: ${p.categoria || '—'}` : '';
+  document.getElementById('meta').textContent = meta;
+  document.getElementById('photo').src = p ? p.url : '';
+  document.getElementById('photo').alt = p ? (p.titulo || p.codigo || 'foto') : '';
+
+  // criteria form
+  const root = document.getElementById('crit-list');
+  root.innerHTML = '';
+  const stored = (STO[p?.id]||{ notas:{}, justificativa:'', finalized:false });
+  for (const c of CRITERIA){
+    const val = stored.notas[c.id] ?? 0;
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div class="muted">${c.label} <span class="muted">• ${(c.weight*100).toFixed(0)}%</span></div>
+        <input type="number" min="0" max="10" step="0.5" value="${val}" style="width:90px"/>
+      </div>
+      <input type="range" min="0" max="10" step="0.5" value="${val}"/>
+    `;
+    const num = div.querySelector('input[type=number]');
+    const rng = div.querySelector('input[type=range]');
+    const set = (v)=>{
+      const n = Math.max(0, Math.min(10, Number(v)||0));
+      num.value = n; rng.value = n;
+      stored.notas[c.id] = n; STO[p.id] = stored; saveState(); updateTotal();
+    };
+    num.oninput = e => set(e.target.value);
+    rng.oninput = e => set(e.target.value);
+    root.appendChild(div);
+  }
+  const just = document.getElementById('just');
+  just.value = stored.justificativa || '';
+  document.getElementById('just-count').textContent = (just.value||'').length + ' caracteres';
+  just.oninput = (e)=>{ stored.justificativa = e.target.value; STO[p.id]=stored; saveState(); document.getElementById('just-count').textContent = e.target.value.length + ' caracteres'; updateTotal(); }
+  document.getElementById('btn-finalize').disabled = !canFinalize();
+  updateTotal();
+}
+
+function updateTotal(){
+  const p = PHOTOS[idx]; if (!p) return;
+  const stored = STO[p.id]||{ notas:{} };
+  const sumW = CRITERIA.reduce((a,c)=>a + c.weight, 0) || 1;
+  const total = CRITERIA.reduce((acc, c)=> acc + (Number(stored.notas[c.id]||0) * (c.weight/sumW)), 0);
+  document.getElementById('total').textContent = total.toFixed(2);
+  document.getElementById('btn-finalize').disabled = !canFinalize();
+}
+
+function canFinalize(){
+  const p = PHOTOS[idx]; if (!p) return true;
+  const stored = STO[p.id]||{ notas:{}, justificativa:'' };
+  const allSet = CRITERIA.every(c => Number(stored.notas[c.id]||0) > 0);
+  return allSet && (stored.justificativa||'').trim().length >= 10;
+}
+
+function countDone(){
+  let n = 0;
+  for (const p of PHOTOS){
+    const st = STO[p.id];
+    if (st?.finalized) n++;
+  }
+  return n;
+}
+
+document.getElementById('btn-prev').onclick = ()=>{ idx--; saveState(); render(); };
+document.getElementById('btn-next').onclick = ()=>{ idx++; saveState(); render(); };
+document.getElementById('btn-draft').onclick = ()=>{ alert('Rascunho salvo.'); };
+document.getElementById('btn-finalize').onclick = ()=>{
+  const p = PHOTOS[idx]; if (!p) return;
+  const st = STO[p.id]||{}; st.finalized = true; STO[p.id]=st; saveState(); alert('Avaliação finalizada.');
+};
+document.getElementById('btn-sample').onclick = async ()=>{
+  const res = await fetch('fotos_seed.json').catch(()=>null);
+  if (res && res.ok) {
+    PHOTOS = await res.json();
+  } else {
+    alert('Não consegui carregar a amostra. Use o botão Importar para selecionar o arquivo fotos_seed.json.');
+    return;
+  }
+  idx = 0; saveState(); render();
+};
+document.getElementById('file-json').onchange = async (e)=>{
+  const f = e.target.files?.[0]; if(!f) return;
+  const text = await f.text();
+  try { PHOTOS = JSON.parse(text); idx = 0; saveState(); render(); }
+  catch { alert('JSON inválido.'); }
+};
+
+document.getElementById('btn-export').onclick = ()=>{
+  const rows = [['foto_id','codigo','categoria','criterio_id','criterio_label','peso','nota','total','finalizado','justificativa']];
+  for (const p of PHOTOS){
+    const st = STO[p.id]||{ notas:{}, justificativa:'', finalized:false };
+    const sumW = CRITERIA.reduce((a,c)=>a + c.weight, 0) || 1;
+    const total = CRITERIA.reduce((acc, c)=> acc + (Number(st.notas[c.id]||0) * (c.weight/sumW)), 0);
+    for (const c of CRITERIA){
+      rows.push([p.id, p.codigo||'', p.categoria||'', c.id, c.label, c.weight, st.notas[c.id]||0, total.toFixed(2), st.finalized?1:0, (st.justificativa||'').replace(/\n/g,' ')])
+    }
+  }
+  const csv = rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'avaliacoes_tester.csv'; a.click();
+  URL.revokeObjectURL(url);
+};
+
+document.getElementById('btn-edit-criteria').onclick = ()=>{
+  const json = prompt('Edite os critérios em JSON (label, weight 0..1):', JSON.stringify(CRITERIA, null, 2));
+  if (!json) return;
+  try {
+    const arr = JSON.parse(json);
+    if (!Array.isArray(arr) || arr.length === 0) throw new Error('Formato inválido');
+    CRITERIA = arr.map((c, i) => ({ id: c.id || `c${i+1}`, label: c.label || `Critério ${i+1}`, weight: Number(c.weight)||0 }));
+    saveState(); render();
+  } catch (e) { alert('JSON inválido: '+e.message); }
+};
+
+// Initial
+render();
+</script>
+</body>
+</html>

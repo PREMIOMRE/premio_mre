@@ -1,0 +1,164 @@
+[
+  {
+    "id": "F-001",
+    "codigo": "VCI-0001",
+    "categoria": "Vida Cotidiana Indígena",
+    "url": "https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Amanhecer na aldeia",
+    "descricao": "Rotinas matinais.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-002",
+    "codigo": "VCI-0002",
+    "categoria": "Vida Cotidiana Indígena",
+    "url": "https://images.unsplash.com/photo-1542204165-65bf26472b9b?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Casa de farinha",
+    "descricao": "Atividade cotidiana.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-101",
+    "codigo": "RJC-0101",
+    "categoria": "Rituais, Jogos e Cosmovisão",
+    "url": "https://images.unsplash.com/photo-1533158307587-828f0a76ef58?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Maracá em movimento",
+    "descricao": "Ritual.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-102",
+    "codigo": "RJC-0102",
+    "categoria": "Rituais, Jogos e Cosmovisão",
+    "url": "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Roda cerimonial",
+    "descricao": "Celebração.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-201",
+    "codigo": "TNS-0201",
+    "categoria": "Territórios, Natureza e Sustentabilidade",
+    "url": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Rio ancestral",
+    "descricao": "Paisagem.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-202",
+    "codigo": "TNS-0202",
+    "categoria": "Territórios, Natureza e Sustentabilidade",
+    "url": "https://images.unsplash.com/photo-1482192505345-5655af888cc4?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Floresta e neblina",
+    "descricao": "Ecossistema.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-301",
+    "codigo": "RDD-0301",
+    "categoria": "Resistência e Defesa de Direitos",
+    "url": "https://images.unsplash.com/photo-1519683104930-67630aebf7eb?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Caminhada",
+    "descricao": "Mobilização.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-302",
+    "codigo": "RDD-0302",
+    "categoria": "Resistência e Defesa de Direitos",
+    "url": "https://images.unsplash.com/photo-1520975922284-5eef4b4d5c07?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Faixas e vozes",
+    "descricao": "Direitos.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-401",
+    "codigo": "IJI-0401",
+    "categoria": "Infâncias e Juventudes Indígenas",
+    "url": "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Brincadeiras",
+    "descricao": "Infâncias.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-402",
+    "codigo": "IJI-0402",
+    "categoria": "Infâncias e Juventudes Indígenas",
+    "url": "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Jovens e aprendizagens",
+    "descricao": "Juventudes.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-501",
+    "codigo": "RI-0501",
+    "categoria": "Retratos e Identidades",
+    "url": "https://images.unsplash.com/photo-1509099836639-18ba1795216d?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Retrato 1",
+    "descricao": "Expressões.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-502",
+    "codigo": "RI-0502",
+    "categoria": "Retratos e Identidades",
+    "url": "https://images.unsplash.com/photo-1506863530036-1efeddceb993?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Retrato 2",
+    "descricao": "Identidade.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-601",
+    "codigo": "FC-0601",
+    "categoria": "Fotografia com Celular",
+    "url": "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Mobile 1",
+    "descricao": "Registro mobile.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-602",
+    "codigo": "FC-0602",
+    "categoria": "Fotografia com Celular",
+    "url": "https://images.unsplash.com/photo-1516542076529-1ea3854896e1?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Mobile 2",
+    "descricao": "Registro mobile.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-701",
+    "codigo": "JC-0701",
+    "categoria": "Jovens Comunicadores (até 21 anos)",
+    "url": "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Primeiros cliques",
+    "descricao": "Juventude.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-702",
+    "codigo": "JC-0702",
+    "categoria": "Jovens Comunicadores (até 21 anos)",
+    "url": "https://images.unsplash.com/photo-1506084868230-bb9d95c24759?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Olhar jovem",
+    "descricao": "Inspiração.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-801",
+    "codigo": "IVE-0801",
+    "categoria": "Inovação Visual e Experimentações",
+    "url": "https://images.unsplash.com/photo-1500989145603-8e7ef71d639e?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Linguagens mistas",
+    "descricao": "Experimentos.",
+    "creditosOcultos": true
+  },
+  {
+    "id": "F-802",
+    "codigo": "IVE-0802",
+    "categoria": "Inovação Visual e Experimentações",
+    "url": "https://images.unsplash.com/photo-1473172707857-f9e276582ab6?q=80&w=1600&auto=format&fit=crop",
+    "titulo": "Abstração",
+    "descricao": "Técnicas.",
+    "creditosOcultos": true
+  }
+]
